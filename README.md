@@ -21,10 +21,9 @@ The `expo-app/` folder holds the same Statistics app as a real React Native app 
 **Run it on your phone, no computer needed:**
 
 1. Install **Expo Go** from the Play Store.
-2. Open this link on your phone: **[Open Statistics in Expo Snack](https://snack.expo.dev/?name=Statistics&sdkVersion=58.0.0&platform=mydevice&dependencies=expo-sqlite%2Creact-native-svg%2Creact-native-safe-area-context&files=%7B%22App.tsx%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2FApp.tsx%22%7D%2C%22src%2Ftheme.ts%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Ftheme.ts%22%7D%2C%22src%2Fdb.ts%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Fdb.ts%22%7D%2C%22src%2Fcharts.tsx%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Fcharts.tsx%22%7D%7D)**
-3. Snack loads the code straight from this repo. Tap **My Device** / scan the QR code, or sign in to Expo in both Snack and Expo Go to see the app in your project list. The app opens full screen in Expo Go.
+2. Open **https://tyrann.github.io/emul-test/expo.html** on your phone and tap **Open in Expo Go**.
 
-Each time you push changes to `expo-app/` on `main`, reopening the link loads the new code.
+Every push to `expo-app/` runs the **Publish Expo app** workflow: it publishes the new version to Expo with EAS Update (free plan) and refreshes that page. It needs one secret, `EXPO_TOKEN` (create it at expo.dev → Settings → Access tokens, then add it in the repo under Settings → Secrets and variables → Actions).
 
 With a computer: `cd expo-app && npm install && npx expo start`, then scan the QR code with Expo Go.
 

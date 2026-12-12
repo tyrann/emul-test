@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Redeploy after the Expo workflow commits a new Expo Go link
+  workflow_run:
+    workflows: ["Publish Expo app"]
+    types: [completed]
 
 permissions:
   contents: read
