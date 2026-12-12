@@ -1,0 +1,10 @@
+{
+  "titre": "Découverte de l'appli Statistik",
+  "taches": [
+    "Trouve le nombre total de visites ce mois-ci.",
+    "Affiche les statistiques de l'année et trouve le mois avec le plus de visites.",
+    "Touche la barre de mars pour voir son nombre exact de visites.",
+    "Trouve quelle part des visites vient des réseaux sociaux.",
+    "Active l'affichage des valeurs sur les barres, puis reviens à l'aperçu."
+  ]
+}

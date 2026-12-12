@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistik</title>
+<style>
+  /* Style poster suisse : grille stricte, grotesque, aplats, couleurs douces */
+  :root {
+    --paper:#f3efe6; --ink:#1f1f1f; --mute:#8a857b; --rule:#d9d3c7;
+    --red:#e2725b; --sage:#9bb59a; --sky:#8fb2c9; --sand:#e8c98f; --rose:#d9a5a0;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; background:var(--paper); color:var(--ink); padding-bottom:72px; }
+  .wrap { padding:20px 20px 0; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  /* En-tête poster */
+  .poster { position:relative; height:200px; background:var(--red); overflow:hidden; }
+  .poster .c1 { position:absolute; width:220px; height:220px; border-radius:50%; background:var(--sand); right:-60px; top:-70px; }
+  .poster .c2 { position:absolute; width:120px; height:120px; background:var(--sky); right:70px; bottom:-30px; }
+  .poster .c3 { position:absolute; width:8px; height:200px; background:var(--paper); left:56%; top:0; }
+  .poster h1 { position:absolute; left:20px; bottom:16px; font-size:52px; font-weight:700; letter-spacing:-.04em; line-height:.85; color:var(--paper); }
+  .poster .meta { position:absolute; left:20px; top:18px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--paper); }
+
+  /* Sélecteur de période */
+  .seg { display:flex; border-bottom:2px solid var(--ink); margin-top:20px; }
+  .seg button { flex:1; background:none; border:0; font:inherit; font-size:13px; font-weight:700; padding:10px 0; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; }
+  .seg button.on { color:var(--ink); box-shadow:inset 0 -4px 0 var(--ink); }
+
+  /* Chiffres clés */
+  .kpis { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--rule); }
+  .kpi { padding:16px 0; }
+  .kpi + .kpi { padding-left:16px; border-left:1px solid var(--rule); }
+  .kpi .l { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--mute); }
+  .kpi .v { font-size:40px; font-weight:700; letter-spacing:-.03em; margin-top:4px; }
+  .kpi .d { font-size:13px; font-weight:700; margin-top:2px; }
+  .up { color:#5f8a5e; } .down { color:#c0584a; }
+
+  section { padding:22px 0; border-bottom:1px solid var(--rule); }
+  section h2 { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+  section h2 span { color:var(--mute); font-weight:400; letter-spacing:0; text-transform:none; }
+
+  svg { display:block; width:100%; overflow:visible; }
+  svg text { font-family:inherit; font-size:11px; fill:var(--mute); }
+  .bar { transition:opacity .15s; }
+  .bar.dim { opacity:.35; }
+  .tip { font-size:13px; font-weight:700; min-height:18px; margin-top:8px; }
+
+  /* Répartition */
+  .stack { display:flex; height:28px; }
+  .stack div { height:100%; }
+  .legend { margin-top:12px; }
+  .legend .r { display:grid; grid-template-columns:14px 1fr auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--rule); font-size:15px; }
+  .legend .sw { width:14px; height:14px; }
+  .legend b { font-weight:700; }
+
+  /* Navigation basse */
+  nav { position:fixed; left:0; right:0; bottom:0; height:64px; background:var(--ink); display:flex; }
+  nav button { flex:1; background:none; border:0; color:#9c978d; font:inherit; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
+  nav button.on { color:var(--paper); box-shadow:inset 0 4px 0 var(--red); }
+  .page { display:none; } .page.on { display:block; }
+
+  .list .r { display:flex; justify-content:space-between; padding:14px 0; border-top:1px solid var(--rule); font-size:15px; }
+  .list .r:first-child { border-top:0; }
+  .toggle { width:46px; height:26px; border-radius:13px; background:var(--rule); position:relative; border:0; }
+  .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+  .toggle.on { background:var(--sage); } .toggle.on::after { left:23px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Aperçu ===== -->
+<div class="page on" id="p-apercu">
+  <div class="poster">
+    <div class="c1"></div><div class="c2"></div><div class="c3"></div>
+    <div class="meta">Rapport · <span id="year"></span></div>
+    <h1>Stati-<br>stik</h1>
+  </div>
+  <div class="wrap">
+    <div class="seg" id="seg">
+      <button data-p="semaine">Semaine</button>
+      <button data-p="mois" class="on">Mois</button>
+      <button data-p="annee">Année</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Visites</div><div class="v num" id="k1"></div><div class="d num" id="k1d"></div></div>
+      <div class="kpi"><div class="l">Conversion</div><div class="v num" id="k2"></div><div class="d num" id="k2d"></div></div>
+    </div>
+    <section>
+      <h2>Visites <span id="barCap"></span></h2>
+      <svg id="bars" height="180" role="img" aria-label="Graphique en barres des visites"></svg>
+      <div class="tip num" id="tip">Touchez une barre</div>
+    </section>
+    <section>
+      <h2>Tendance <span>moyenne glissante</span></h2>
+      <svg id="line" height="120" role="img" aria-label="Courbe de tendance"></svg>
+    </section>
+  </div>
+</div>
+
+<!-- ===== Sources ===== -->
+<div class="page" id="p-sources">
+  <div class="wrap">
+    <section style="padding-top:8px">
+      <h2 style="font-size:28px;letter-spacing:-.02em;text-transform:none">Sources</h2>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section>
+      <h2>Par appareil <span>en %</span></h2>
+      <svg id="hbars" height="130" role="img" aria-label="Barres horizontales par appareil"></svg>
+    </section>
+  </div>
+</div>
+
+<!-- ===== Réglages ===== -->
+<div class="page" id="p-reglages">
+  <div class="wrap">
+    <section style="padding-top:8px">
+      <h2 style="font-size:28px;letter-spacing:-.02em;text-transform:none">Réglages</h2>
+      <div class="list">
+        <div class="r"><span>Afficher les valeurs sur les barres</span><button class="toggle" id="tValues" aria-label="Afficher les valeurs"></button></div>
+        <div class="r"><span>Afficher la moyenne</span><button class="toggle on" id="tAvg" aria-label="Afficher la moyenne"></button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav>
+  <button data-t="apercu" class="on">Aperçu</button>
+  <button data-t="sources">Sources</button>
+  <button data-t="reglages">Réglages</button>
+</nav>
+
+<script>
+// Appli de démo — données fictives générées de façon reproductible.
+const C = { red:"#e2725b", sage:"#9bb59a", sky:"#8fb2c9", sand:"#e8c98f", rose:"#d9a5a0", ink:"#1f1f1f", rule:"#d9d3c7" };
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const DATA = {
+  semaine: { labels:["L","M","M","J","V","S","D"], cap:"7 derniers jours", seed:3, base:420 },
+  mois:    { labels:["S1","S2","S3","S4","S5"], cap:"5 dernières semaines", seed:7, base:2900 },
+  annee:   { labels:["J","F","M","A","M","J","J","A","S","O","N","D"], cap:"12 derniers mois", seed:11, base:12500 }
+};
+for (const k in DATA) { const r = rng(DATA[k].seed * 999); DATA[k].values = DATA[k].labels.map((_, i) => Math.round(DATA[k].base * (0.6 + r() * 0.7 + i * 0.02))); }
+
+let period = "mois", showValues = false, showAvg = true, selected = -1;
+
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); parent && parent.appendChild(e); return e; }
+const fmt = n => n.toLocaleString("fr-CH");
+
+function drawBars() {
+  const svg = $("bars"); svg.innerHTML = "";
+  const d = DATA[period], W = svg.clientWidth || 320, H = 180, pb = 20;
+  const max = Math.max(...d.values) * 1.15, n = d.values.length, gap = n > 8 ? 4 : 8;
+  const bw = (W - gap * (n - 1)) / n;
+  el("line", { x1:0, x2:W, y1:H - pb, y2:H - pb, stroke:C.ink, "stroke-width":2 }, svg);
+  const avg = d.values.reduce((a, b) => a + b) / n;
+  d.values.forEach((v, i) => {
+    const h = (H - pb) * v / max, x = i * (bw + gap);
+    const color = i === d.values.indexOf(Math.max(...d.values)) ? C.red : C.sky;
+    const r = el("rect", { x, y:H - pb - h, width:bw, height:h, fill:color, class:"bar" + (selected >= 0 && selected !== i ? " dim" : "") }, svg);
+    r.style.cursor = "pointer";
+    r.onclick = () => { selected = selected === i ? -1 : i; drawBars(); };
+    el("text", { x:x + bw / 2, y:H - 4, "text-anchor":"middle" }, svg).textContent = d.labels[i];
+    if (showValues) el("text", { x:x + bw / 2, y:H - pb - h - 5, "text-anchor":"middle", style:"fill:#1f1f1f;font-size:10px" }, svg).textContent = v >= 10000 ? Math.round(v / 1000) + "k" : fmt(v);
+  });
+  if (showAvg) {
+    const y = H - pb - (H - pb) * avg / max;
+    el("line", { x1:0, x2:W, y1:y, y2:y, stroke:C.ink, "stroke-dasharray":"3 4", "stroke-width":1 }, svg);
+    el("text", { x:W, y:-6, "text-anchor":"end", style:"fill:#1f1f1f" }, svg).textContent = "moy. " + fmt(Math.round(avg));
+  }
+  $("barCap").textContent = d.cap;
+  $("tip").textContent = selected >= 0 ? `${d.labels[selected]} — ${fmt(d.values[selected])} visites` : "Touchez une barre";
+}
+
+function drawLine() {
+  const svg = $("line"); svg.innerHTML = "";
+  const v = DATA[period].values, W = svg.clientWidth || 320, H = 120;
+  const sm = v.map((_, i) => { const s = v.slice(Math.max(0, i - 2), i + 1); return s.reduce((a, b) => a + b) / s.length; });
+  const min = Math.min(...sm) * .95, max = Math.max(...sm) * 1.05;
+  const pts = sm.map((y, i) => [i * W / (sm.length - 1), H - 10 - (H - 20) * (y - min) / (max - min)]);
+  el("path", { d:"M" + pts.map(p => p.join(",")).join("L") + `L${W},${H}L0,${H}Z`, fill:C.sage, opacity:.35 }, svg);
+  el("path", { d:"M" + pts.map(p => p.join(",")).join("L"), fill:"none", stroke:C.ink, "stroke-width":2.5 }, svg);
+  const last = pts[pts.length - 1];
+  el("circle", { cx:last[0], cy:last[1], r:6, fill:C.red }, svg);
+}
+
+function drawKpis() {
+  const v = DATA[period].values, tot = v.reduce((a, b) => a + b), half = Math.floor(v.length / 2);
+  const delta = (v.slice(half).reduce((a, b) => a + b) / (v.length - half)) / (v.slice(0, half).reduce((a, b) => a + b) / half) - 1;
+  $("k1").textContent = tot >= 100000 ? Math.round(tot / 1000) + "k" : fmt(tot);
+  $("k1d").textContent = (delta >= 0 ? "↑ " : "↓ ") + Math.abs(delta * 100).toFixed(1).replace(".", ",") + " %";
+  $("k1d").className = "d num " + (delta >= 0 ? "up" : "down");
+  const conv = { semaine:3.8, mois:4.2, annee:3.9 }[period], cd = { semaine:-0.3, mois:0.6, annee:0.2 }[period];
+  $("k2").textContent = conv.toFixed(1).replace(".", ",") + "%";
+  $("k2d").textContent = (cd >= 0 ? "↑ " : "↓ ") + Math.abs(cd).toFixed(1).replace(".", ",") + " pt";
+  $("k2d").className = "d num " + (cd >= 0 ? "up" : "down");
+}
+
+function drawSources() {
+  const S = [["Recherche", 42, C.red], ["Direct", 24, C.sky], ["Réseaux sociaux", 18, C.sage], ["Newsletter", 10, C.sand], ["Autres", 6, C.rose]];
+  $("stack").innerHTML = S.map(s => `<div style="width:${s[1]}%;background:${s[2]}"></div>`).join("");
+  $("legend").innerHTML = S.map(s => `<div class="r"><div class="sw" style="background:${s[2]}"></div><span>${s[0]}</span><b class="num">${s[1]} %</b></div>`).join("");
+  const svg = $("hbars"); svg.innerHTML = "";
+  const D = [["Mobile", 64], ["Ordinateur", 29], ["Tablette", 7]], W = svg.clientWidth || 320;
+  D.forEach((d, i) => {
+    const y = i * 42;
+    el("text", { x:0, y:y + 12, style:"fill:#1f1f1f;font-size:13px;font-weight:700" }, svg).textContent = d[0];
+    el("rect", { x:0, y:y + 18, width:W, height:12, fill:C.rule }, svg);
+    el("rect", { x:0, y:y + 18, width:W * d[1] / 100, height:12, fill:i === 0 ? C.red : C.ink }, svg);
+    el("text", { x:W, y:y + 12, "text-anchor":"end", style:"fill:#1f1f1f;font-size:13px" }, svg).textContent = d[1] + " %";
+  });
+}
+
+function render() { drawKpis(); drawBars(); drawLine(); }
+
+$("seg").onclick = e => {
+  const p = e.target.dataset.p; if (!p) return;
+  document.querySelector("#seg .on").classList.remove("on"); e.target.classList.add("on");
+  period = p; selected = -1; render();
+};
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelector("nav .on").classList.remove("on"); b.classList.add("on");
+  document.querySelector(".page.on").classList.remove("on"); $("p-" + b.dataset.t).classList.add("on");
+  window.scrollTo(0, 0);
+  if (b.dataset.t === "sources") drawSources();
+  if (b.dataset.t === "apercu") render();
+});
+$("tValues").onclick = e => { showValues = !showValues; e.target.classList.toggle("on", showValues); };
+$("tAvg").onclick = e => { showAvg = !showAvg; e.target.classList.toggle("on", showAvg); };
+window.addEventListener("resize", () => { render(); });
+render();
+</script>
+</body>
+</html>

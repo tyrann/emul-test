@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Émulateur mobile</title>
+<style>
+  :root { --bg:#14161a; --panel:#1e2127; --line:#2c3038; --txt:#e8eaed; --mut:#9aa0a6; --acc:#7cc4ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); display:flex; height:100vh; overflow:hidden; }
+  aside { width:300px; background:var(--panel); border-right:1px solid var(--line); padding:16px; overflow:auto; flex-shrink:0; }
+  h1 { font-size:16px; margin:0 0 16px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); margin:20px 0 8px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:8px 0 4px; }
+  select, input, textarea, button { width:100%; font:inherit; font-size:14px; color:var(--txt); background:#262a31; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  textarea { min-height:70px; resize:vertical; }
+  button { cursor:pointer; margin-top:6px; }
+  button.primary { background:var(--acc); color:#0b1520; border-color:var(--acc); font-weight:600; }
+  .row { display:flex; gap:6px; } .row > * { flex:1; }
+  main { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; position:relative; }
+  .stage { transform-origin:center; transition:transform .2s; }
+  .phone { position:relative; background:#0a0a0a; border-radius:44px; padding:14px; box-shadow:0 0 0 2px #333, 0 30px 80px rgba(0,0,0,.6); transition:width .25s,height .25s; }
+  .screen { position:relative; width:100%; height:100%; border-radius:32px; overflow:hidden; background:#fff; }
+  .statusbar { position:absolute; top:0; left:0; right:0; height:28px; display:flex; justify-content:space-between; align-items:center; padding:0 18px; font-size:12px; color:#111; background:rgba(255,255,255,.9); z-index:2; }
+  .navbar { position:absolute; bottom:0; left:0; right:0; height:22px; display:flex; justify-content:center; align-items:center; background:rgba(255,255,255,.9); z-index:2; }
+  .navbar span { width:110px; height:4px; border-radius:2px; background:#222; }
+  .phone.nochrome .statusbar, .phone.nochrome .navbar { display:none; }
+  iframe { position:absolute; top:28px; bottom:22px; left:0; width:100%; height:calc(100% - 50px); border:0; background:#fff; }
+  .phone.nochrome iframe { top:0; height:100%; }
+  .punch { position:absolute; top:22px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#000; z-index:3; }
+  .info { position:absolute; bottom:12px; left:0; right:0; text-align:center; font-size:12px; color:var(--mut); }
+  .task { background:#262a31; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; margin-top:6px; }
+  .task.active { border-color:var(--acc); }
+  .task.done { opacity:.55; }
+  .timer { font-variant-numeric:tabular-nums; font-size:22px; font-weight:600; margin:8px 0; }
+  .muted { color:var(--mut); font-size:12px; }
+  #ripple { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:rgba(124,196,255,.45); pointer-events:none; z-index:5; opacity:0; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>📱 Émulateur mobile</h1>
+
+  <h2>Appareil</h2>
+  <label for="device">Modèle</label>
+  <select id="device"></select>
+  <div class="row">
+    <button id="rotate">↻ Pivoter</button>
+    <button id="chrome">Barres Android</button>
+  </div>
+  <label for="zoom">Zoom : <span id="zoomVal">100</span> %</label>
+  <input id="zoom" type="range" min="40" max="150" value="100">
+  <label for="url">Adresse de l'appli</label>
+  <div class="row">
+    <input id="url" value="app/">
+    <button id="reload" style="flex:0 0 46px;margin-top:0">⟳</button>
+  </div>
+
+  <h2>Test utilisateur</h2>
+  <label for="tester">Nom du testeur</label>
+  <input id="tester" placeholder="ex. Marie">
+  <div id="tasks"></div>
+  <div class="timer" id="timer">00:00</div>
+  <div class="row">
+    <button class="primary" id="start">Démarrer</button>
+    <button id="next" disabled>Tâche réussie ✓</button>
+  </div>
+  <button id="fail" disabled>Abandon / échec ✗</button>
+  <label for="notes">Notes de l'observateur</label>
+  <textarea id="notes" placeholder="Hésitations, remarques à voix haute…"></textarea>
+  <button id="export">Exporter les résultats (JSON)</button>
+  <p class="muted">Les taps dans l'écran sont comptés et affichés en bleu. Les tâches se modifient dans <code>tests/scenario.json</code>.</p>
+</aside>
+
+<main>
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <div class="screen">
+        <div class="statusbar"><span id="clock">9:41</span><span>▴ ◢ ▮</span></div>
+        <div class="punch"></div>
+        <iframe id="frame" src="app/" title="Application"></iframe>
+        <div id="ripple"></div>
+        <div class="navbar"><span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="info" id="info"></div>
+</main>
+
+<script>
+// Tailles en points CSS (dp), telles que vues par le navigateur du téléphone
+const DEVICES = {
+  "Pixel 8":            { w:412, h:915 },
+  "Pixel 8 Pro":        { w:448, h:998 },
+  "Pixel 7a":           { w:412, h:915 },
+  "Galaxy S24":         { w:360, h:780 },
+  "Galaxy S24 Ultra":   { w:384, h:824 },
+  "Galaxy A54":         { w:412, h:915 },
+  "Galaxy Z Fold5 (ouvert)": { w:690, h:829 },
+  "Petit Android (360×640)": { w:360, h:640 },
+  "Tablette Android (800×1280)": { w:800, h:1280 }
+};
+const $ = id => document.getElementById(id);
+const phone = $("phone"), frame = $("frame"), stage = $("stage");
+let landscape = false;
+
+const sel = $("device");
+Object.keys(DEVICES).forEach(n => sel.add(new Option(n, n)));
+
+function apply() {
+  const d = DEVICES[sel.value];
+  const w = landscape ? d.h : d.w, h = landscape ? d.w : d.h;
+  phone.style.width = (w + 28) + "px";
+  phone.style.height = (h + 28) + "px";
+  const z = $("zoom").value / 100;
+  stage.style.transform = `scale(${z})`;
+  $("zoomVal").textContent = $("zoom").value;
+  $("info").textContent = `${sel.value} — ${w} × ${h} dp${landscape ? " (paysage)" : ""}`;
+  try { localStorage.setItem("emu", JSON.stringify({ d: sel.value, landscape, z: $("zoom").value })); } catch (e) {}
+}
+function fit() { // zoom auto pour que le téléphone tienne dans la fenêtre
+  const d = DEVICES[sel.value], h = (landscape ? d.w : d.h) + 28, w = (landscape ? d.h : d.w) + 28;
+  const m = document.querySelector("main");
+  const z = Math.min(1, (m.clientHeight - 50) / h, (m.clientWidth - 40) / w);
+  $("zoom").value = Math.round(z * 100);
+}
+try {
+  const s = JSON.parse(localStorage.getItem("emu"));
+  if (s && DEVICES[s.d]) { sel.value = s.d; landscape = s.landscape; $("zoom").value = s.z; } else fit();
+} catch (e) { fit(); }
+
+// Paramètres d'URL : ?device=Pixel%208&app=app/
+const qp = new URLSearchParams(location.search);
+if (qp.get("device") && DEVICES[qp.get("device")]) { sel.value = qp.get("device"); fit(); }
+if (qp.get("app")) { $("url").value = qp.get("app"); frame.src = qp.get("app"); }
+
+sel.onchange = () => { fit(); apply(); };
+$("zoom").oninput = apply;
+$("rotate").onclick = () => { landscape = !landscape; fit(); apply(); };
+$("chrome").onclick = () => phone.classList.toggle("nochrome");
+$("reload").onclick = () => { frame.src = $("url").value; };
+$("url").onkeydown = e => { if (e.key === "Enter") frame.src = $("url").value; };
+apply();
+
+setInterval(() => { const d = new Date(); $("clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }, 10000);
+
+// ---------- Tests utilisateurs ----------
+let scenario = { titre: "Scénario", taches: [] };
+let session = null, cur = -1, t0 = 0, tTask = 0, taps = 0, tick = null;
+
+fetch("tests/scenario.json").then(r => r.json()).then(s => { scenario = s; renderTasks(); }).catch(() => renderTasks());
+
+function renderTasks() {
+  $("tasks").innerHTML = scenario.taches.map((t, i) => {
+    const r = session && session.resultats[i];
+    const cls = i === cur ? "active" : r ? "done" : "";
+    const mark = r ? (r.reussi ? " ✓" : " ✗") + ` (${r.duree_s}s, ${r.taps} taps)` : "";
+    return `<div class="task ${cls}"><b>${i + 1}.</b> ${t}${mark}</div>`;
+  }).join("");
+}
+function fmt(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+
+$("start").onclick = () => {
+  if (!scenario.taches.length) return;
+  session = { scenario: scenario.titre, testeur: $("tester").value || "anonyme", appareil: sel.value,
+              orientation: landscape ? "paysage" : "portrait", debut: new Date().toISOString(), resultats: [] };
+  cur = 0; t0 = tTask = Date.now(); taps = 0;
+  frame.src = $("url").value; // repart d'un état propre
+  $("start").disabled = true; $("next").disabled = $("fail").disabled = false;
+  clearInterval(tick); tick = setInterval(() => $("timer").textContent = fmt(Date.now() - tTask), 250);
+  renderTasks();
+};
+function finishTask(ok) {
+  session.resultats[cur] = { tache: scenario.taches[cur], reussi: ok, duree_s: Math.round((Date.now() - tTask) / 1000), taps };
+  cur++; tTask = Date.now(); taps = 0;
+  if (cur >= scenario.taches.length) {
+    clearInterval(tick); cur = -1;
+    session.duree_totale_s = Math.round((Date.now() - t0) / 1000);
+    $("start").disabled = false; $("start").textContent = "Nouveau test";
+    $("next").disabled = $("fail").disabled = true;
+  }
+  renderTasks();
+}
+$("next").onclick = () => finishTask(true);
+$("fail").onclick = () => finishTask(false);
+
+$("export").onclick = () => {
+  if (!session) return;
+  session.notes = $("notes").value;
+  const blob = new Blob([JSON.stringify(session, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `test-${session.testeur}-${session.debut.slice(0, 16).replace(/[:T]/g, "-")}.json`;
+  a.click();
+};
+
+// Comptage et visualisation des taps (fonctionne car l'appli est servie depuis le même site)
+frame.addEventListener("load", () => {
+  try {
+    frame.contentDocument.addEventListener("pointerdown", e => {
+      if (cur >= 0) taps++;
+      const r = $("ripple");
+      r.style.left = e.clientX + "px";
+      r.style.top = (e.clientY + (phone.classList.contains("nochrome") ? 0 : 28)) + "px";
+      r.animate([{ opacity: 1, transform: "scale(.6)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 450 });
+    }, true);
+  } catch (e) { /* appli sur un autre domaine : pas de comptage des taps */ }
+});
+</script>
+</body>
+</html>
