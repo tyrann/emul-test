@@ -6,6 +6,8 @@ Shows a web app inside an Android phone frame with real screen sizes, served by 
 
 ## What it does
 
+- **Full screen on a phone**: open the link on your phone and the app fills the screen like a real app. Tap the small **🧪 Test** button to slide up the testing panel; it also shows the current task and timer while a test runs. **Hide browser bars** goes truly full screen, and *Add to Home screen* in your browser installs it as an app with its own icon.
+- On a computer you get the phone frame instead. Add `?full=1` to force full screen, or `?frame=1` to force the frame.
 - **Preview**: pick a device (Pixel 8, Galaxy S24, Fold, tablet…), rotate between portrait and landscape, zoom, and show or hide the Android system bars.
 - **User testing**: a list of tasks for the tester, a timer per task, tap counting (taps show up in blue on screen), observer notes, and a JSON export of the results.
 - **Direct links**: `?device=Galaxy%20S24` opens a specific device, `?app=other-folder/` loads another app.
