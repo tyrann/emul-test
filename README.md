@@ -14,6 +14,20 @@ Shows a web app inside an Android phone frame with real screen sizes (targeting 
 
 The demo app is **Statistics**, a small dashboard in Swiss poster style with soft colors: key figures, a tappable bar chart, a trend line, traffic sources and a settings screen. The data is fictional.
 
+## Native version with Expo Go
+
+The `expo-app/` folder holds the same Statistics app as a real React Native app in TypeScript (Expo SDK 58), with a local **SQLite** database (`expo-sqlite`): the Log tab saves visits on the phone and the charts read them back with SQL.
+
+**Run it on your phone, no computer needed:**
+
+1. Install **Expo Go** from the Play Store.
+2. Open this link on your phone: **[Open Statistics in Expo Snack](https://snack.expo.dev/?name=Statistics&sdkVersion=58.0.0&platform=mydevice&dependencies=expo-sqlite%2Creact-native-svg%2Creact-native-safe-area-context&files=%7B%22App.tsx%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2FApp.tsx%22%7D%2C%22src%2Ftheme.ts%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Ftheme.ts%22%7D%2C%22src%2Fdb.ts%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Fdb.ts%22%7D%2C%22src%2Fcharts.tsx%22%3A%7B%22type%22%3A%22CODE%22%2C%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Ftyrann%2Femul-test%2Fmain%2Fexpo-app%2Fsrc%2Fcharts.tsx%22%7D%7D)**
+3. Snack loads the code straight from this repo. Tap **My Device** / scan the QR code, or sign in to Expo in both Snack and Expo Go to see the app in your project list. The app opens full screen in Expo Go.
+
+Each time you push changes to `expo-app/` on `main`, reopening the link loads the new code.
+
+With a computer: `cd expo-app && npm install && npx expo start`, then scan the QR code with Expo Go.
+
 ## Going live (one time only)
 
 1. In the repo: **Settings → Pages → Source: GitHub Actions**.
