@@ -1,5 +1,5 @@
 // Minimal service worker: makes the site installable and works offline after the first visit.
-const CACHE = "emul-v1";
+const CACHE = "emul-v2";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(clients.claim()));
 self.addEventListener("fetch", e => {

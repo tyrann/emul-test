@@ -126,6 +126,7 @@
 <script>
 // Sizes in CSS points (dp), as seen by the phone's browser
 const DEVICES = {
+  "Galaxy S26":         { w:360, h:780 },   // default target: 6.3", 1080×2340, DPR 3
   "Pixel 8":            { w:412, h:915 },
   "Pixel 8 Pro":        { w:448, h:998 },
   "Pixel 7a":           { w:412, h:915 },
@@ -152,7 +153,7 @@ function apply() {
   stage.style.transform = `scale(${z})`;
   $("zoomVal").textContent = $("zoom").value;
   $("info").textContent = `${sel.value} — ${w} × ${h} dp${landscape ? " (landscape)" : ""}`;
-  try { localStorage.setItem("emu", JSON.stringify({ d: sel.value, landscape, z: $("zoom").value })); } catch (e) {}
+  try { localStorage.setItem("emu2", JSON.stringify({ d: sel.value, landscape, z: $("zoom").value })); } catch (e) {}
 }
 function fit() { // auto-zoom so the phone fits the window
   const d = DEVICES[sel.value], h = (landscape ? d.w : d.h) + 28, w = (landscape ? d.h : d.w) + 28;
@@ -161,7 +162,8 @@ function fit() { // auto-zoom so the phone fits the window
   $("zoom").value = Math.round(z * 100);
 }
 try {
-  const s = JSON.parse(localStorage.getItem("emu"));
+  sel.value = "Galaxy S26"; // default target device
+  const s = JSON.parse(localStorage.getItem("emu2"));
   if (s && DEVICES[s.d]) { sel.value = s.d; landscape = s.landscape; $("zoom").value = s.z; } else fit();
 } catch (e) { fit(); }
 
