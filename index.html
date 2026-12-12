@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Émulateur mobile</title>
+<title>Mobile emulator</title>
 <style>
   :root { --bg:#14161a; --panel:#1e2127; --line:#2c3038; --txt:#e8eaed; --mut:#9aa0a6; --acc:#7cc4ff; }
   * { box-sizing:border-box; }
@@ -39,37 +39,37 @@
 </head>
 <body>
 <aside>
-  <h1>📱 Émulateur mobile</h1>
+  <h1>📱 Mobile emulator</h1>
 
-  <h2>Appareil</h2>
-  <label for="device">Modèle</label>
+  <h2>Device</h2>
+  <label for="device">Model</label>
   <select id="device"></select>
   <div class="row">
-    <button id="rotate">↻ Pivoter</button>
-    <button id="chrome">Barres Android</button>
+    <button id="rotate">↻ Rotate</button>
+    <button id="chrome">Android bars</button>
   </div>
-  <label for="zoom">Zoom : <span id="zoomVal">100</span> %</label>
+  <label for="zoom">Zoom: <span id="zoomVal">100</span>%</label>
   <input id="zoom" type="range" min="40" max="150" value="100">
-  <label for="url">Adresse de l'appli</label>
+  <label for="url">App URL</label>
   <div class="row">
     <input id="url" value="app/">
     <button id="reload" style="flex:0 0 46px;margin-top:0">⟳</button>
   </div>
 
-  <h2>Test utilisateur</h2>
-  <label for="tester">Nom du testeur</label>
-  <input id="tester" placeholder="ex. Marie">
+  <h2>User testing</h2>
+  <label for="tester">Tester name</label>
+  <input id="tester" placeholder="e.g. Mary">
   <div id="tasks"></div>
   <div class="timer" id="timer">00:00</div>
   <div class="row">
-    <button class="primary" id="start">Démarrer</button>
-    <button id="next" disabled>Tâche réussie ✓</button>
+    <button class="primary" id="start">Start</button>
+    <button id="next" disabled>Task done ✓</button>
   </div>
-  <button id="fail" disabled>Abandon / échec ✗</button>
-  <label for="notes">Notes de l'observateur</label>
-  <textarea id="notes" placeholder="Hésitations, remarques à voix haute…"></textarea>
-  <button id="export">Exporter les résultats (JSON)</button>
-  <p class="muted">Les taps dans l'écran sont comptés et affichés en bleu. Les tâches se modifient dans <code>tests/scenario.json</code>.</p>
+  <button id="fail" disabled>Gave up / failed ✗</button>
+  <label for="notes">Observer notes</label>
+  <textarea id="notes" placeholder="Hesitations, thinking aloud…"></textarea>
+  <button id="export">Export results (JSON)</button>
+  <p class="muted">Taps on the screen are counted and shown in blue. Edit the tasks in <code>tests/scenario.json</code>.</p>
 </aside>
 
 <main>
@@ -78,7 +78,7 @@
       <div class="screen">
         <div class="statusbar"><span id="clock">9:41</span><span>▴ ◢ ▮</span></div>
         <div class="punch"></div>
-        <iframe id="frame" src="app/" title="Application"></iframe>
+        <iframe id="frame" src="app/" title="App"></iframe>
         <div id="ripple"></div>
         <div class="navbar"><span></span></div>
       </div>
@@ -88,7 +88,7 @@
 </main>
 
 <script>
-// Tailles en points CSS (dp), telles que vues par le navigateur du téléphone
+// Sizes in CSS points (dp), as seen by the phone's browser
 const DEVICES = {
   "Pixel 8":            { w:412, h:915 },
   "Pixel 8 Pro":        { w:448, h:998 },
@@ -96,9 +96,9 @@ const DEVICES = {
   "Galaxy S24":         { w:360, h:780 },
   "Galaxy S24 Ultra":   { w:384, h:824 },
   "Galaxy A54":         { w:412, h:915 },
-  "Galaxy Z Fold5 (ouvert)": { w:690, h:829 },
-  "Petit Android (360×640)": { w:360, h:640 },
-  "Tablette Android (800×1280)": { w:800, h:1280 }
+  "Galaxy Z Fold5 (unfolded)": { w:690, h:829 },
+  "Small Android (360×640)": { w:360, h:640 },
+  "Android tablet (800×1280)": { w:800, h:1280 }
 };
 const $ = id => document.getElementById(id);
 const phone = $("phone"), frame = $("frame"), stage = $("stage");
@@ -115,10 +115,10 @@ function apply() {
   const z = $("zoom").value / 100;
   stage.style.transform = `scale(${z})`;
   $("zoomVal").textContent = $("zoom").value;
-  $("info").textContent = `${sel.value} — ${w} × ${h} dp${landscape ? " (paysage)" : ""}`;
+  $("info").textContent = `${sel.value} — ${w} × ${h} dp${landscape ? " (landscape)" : ""}`;
   try { localStorage.setItem("emu", JSON.stringify({ d: sel.value, landscape, z: $("zoom").value })); } catch (e) {}
 }
-function fit() { // zoom auto pour que le téléphone tienne dans la fenêtre
+function fit() { // auto-zoom so the phone fits the window
   const d = DEVICES[sel.value], h = (landscape ? d.w : d.h) + 28, w = (landscape ? d.h : d.w) + 28;
   const m = document.querySelector("main");
   const z = Math.min(1, (m.clientHeight - 50) / h, (m.clientWidth - 40) / w);
@@ -129,7 +129,7 @@ try {
   if (s && DEVICES[s.d]) { sel.value = s.d; landscape = s.landscape; $("zoom").value = s.z; } else fit();
 } catch (e) { fit(); }
 
-// Paramètres d'URL : ?device=Pixel%208&app=app/
+// URL parameters : ?device=Pixel%208&app=app/
 const qp = new URLSearchParams(location.search);
 if (qp.get("device") && DEVICES[qp.get("device")]) { sel.value = qp.get("device"); fit(); }
 if (qp.get("app")) { $("url").value = qp.get("app"); frame.src = qp.get("app"); }
@@ -144,39 +144,39 @@ apply();
 
 setInterval(() => { const d = new Date(); $("clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }, 10000);
 
-// ---------- Tests utilisateurs ----------
-let scenario = { titre: "Scénario", taches: [] };
+// ---------- User testing ----------
+let scenario = { title: "Scenario", tasks: [] };
 let session = null, cur = -1, t0 = 0, tTask = 0, taps = 0, tick = null;
 
 fetch("tests/scenario.json").then(r => r.json()).then(s => { scenario = s; renderTasks(); }).catch(() => renderTasks());
 
 function renderTasks() {
-  $("tasks").innerHTML = scenario.taches.map((t, i) => {
-    const r = session && session.resultats[i];
+  $("tasks").innerHTML = scenario.tasks.map((t, i) => {
+    const r = session && session.results[i];
     const cls = i === cur ? "active" : r ? "done" : "";
-    const mark = r ? (r.reussi ? " ✓" : " ✗") + ` (${r.duree_s}s, ${r.taps} taps)` : "";
+    const mark = r ? (r.success ? " ✓" : " ✗") + ` (${r.duration_s}s, ${r.taps} taps)` : "";
     return `<div class="task ${cls}"><b>${i + 1}.</b> ${t}${mark}</div>`;
   }).join("");
 }
 function fmt(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 
 $("start").onclick = () => {
-  if (!scenario.taches.length) return;
-  session = { scenario: scenario.titre, testeur: $("tester").value || "anonyme", appareil: sel.value,
-              orientation: landscape ? "paysage" : "portrait", debut: new Date().toISOString(), resultats: [] };
+  if (!scenario.tasks.length) return;
+  session = { scenario: scenario.title, tester: $("tester").value || "anonymous", device: sel.value,
+              orientation: landscape ? "landscape" : "portrait", started: new Date().toISOString(), results: [] };
   cur = 0; t0 = tTask = Date.now(); taps = 0;
-  frame.src = $("url").value; // repart d'un état propre
+  frame.src = $("url").value; // start from a clean state
   $("start").disabled = true; $("next").disabled = $("fail").disabled = false;
   clearInterval(tick); tick = setInterval(() => $("timer").textContent = fmt(Date.now() - tTask), 250);
   renderTasks();
 };
 function finishTask(ok) {
-  session.resultats[cur] = { tache: scenario.taches[cur], reussi: ok, duree_s: Math.round((Date.now() - tTask) / 1000), taps };
+  session.results[cur] = { task: scenario.tasks[cur], success: ok, duration_s: Math.round((Date.now() - tTask) / 1000), taps };
   cur++; tTask = Date.now(); taps = 0;
-  if (cur >= scenario.taches.length) {
+  if (cur >= scenario.tasks.length) {
     clearInterval(tick); cur = -1;
-    session.duree_totale_s = Math.round((Date.now() - t0) / 1000);
-    $("start").disabled = false; $("start").textContent = "Nouveau test";
+    session.total_duration_s = Math.round((Date.now() - t0) / 1000);
+    $("start").disabled = false; $("start").textContent = "New test";
     $("next").disabled = $("fail").disabled = true;
   }
   renderTasks();
@@ -190,11 +190,11 @@ $("export").onclick = () => {
   const blob = new Blob([JSON.stringify(session, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `test-${session.testeur}-${session.debut.slice(0, 16).replace(/[:T]/g, "-")}.json`;
+  a.download = `test-${session.tester}-${session.started.slice(0, 16).replace(/[:T]/g, "-")}.json`;
   a.click();
 };
 
-// Comptage et visualisation des taps (fonctionne car l'appli est servie depuis le même site)
+// Tap counting and display (works because the app is served from the same site)
 frame.addEventListener("load", () => {
   try {
     frame.contentDocument.addEventListener("pointerdown", e => {
@@ -204,7 +204,7 @@ frame.addEventListener("load", () => {
       r.style.top = (e.clientY + (phone.classList.contains("nochrome") ? 0 : 28)) + "px";
       r.animate([{ opacity: 1, transform: "scale(.6)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 450 });
     }, true);
-  } catch (e) { /* appli sur un autre domaine : pas de comptage des taps */ }
+  } catch (e) { /* app on another domain: no tap counting */ }
 });
 </script>
 </body>

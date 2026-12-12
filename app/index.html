@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Statistik</title>
+<title>Statistics</title>
 <style>
-  /* Style poster suisse : grille stricte, grotesque, aplats, couleurs douces */
+  /* Swiss poster style: strict grid, grotesque type, flat shapes, soft colors */
   :root {
     --paper:#f3efe6; --ink:#1f1f1f; --mute:#8a857b; --rule:#d9d3c7;
     --red:#e2725b; --sage:#9bb59a; --sky:#8fb2c9; --sand:#e8c98f; --rose:#d9a5a0;
@@ -15,7 +15,7 @@
   .wrap { padding:20px 20px 0; }
   .num { font-variant-numeric:tabular-nums; }
 
-  /* En-tête poster */
+  /* Poster header */
   .poster { position:relative; height:200px; background:var(--red); overflow:hidden; }
   .poster .c1 { position:absolute; width:220px; height:220px; border-radius:50%; background:var(--sand); right:-60px; top:-70px; }
   .poster .c2 { position:absolute; width:120px; height:120px; background:var(--sky); right:70px; bottom:-30px; }
@@ -23,12 +23,12 @@
   .poster h1 { position:absolute; left:20px; bottom:16px; font-size:52px; font-weight:700; letter-spacing:-.04em; line-height:.85; color:var(--paper); }
   .poster .meta { position:absolute; left:20px; top:18px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--paper); }
 
-  /* Sélecteur de période */
+  /* Period selector */
   .seg { display:flex; border-bottom:2px solid var(--ink); margin-top:20px; }
   .seg button { flex:1; background:none; border:0; font:inherit; font-size:13px; font-weight:700; padding:10px 0; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; }
   .seg button.on { color:var(--ink); box-shadow:inset 0 -4px 0 var(--ink); }
 
-  /* Chiffres clés */
+  /* Key figures */
   .kpis { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--rule); }
   .kpi { padding:16px 0; }
   .kpi + .kpi { padding-left:16px; border-left:1px solid var(--rule); }
@@ -47,7 +47,7 @@
   .bar.dim { opacity:.35; }
   .tip { font-size:13px; font-weight:700; min-height:18px; margin-top:8px; }
 
-  /* Répartition */
+  /* Breakdown */
   .stack { display:flex; height:28px; }
   .stack div { height:100%; }
   .legend { margin-top:12px; }
@@ -55,7 +55,7 @@
   .legend .sw { width:14px; height:14px; }
   .legend b { font-weight:700; }
 
-  /* Navigation basse */
+  /* Bottom navigation */
   nav { position:fixed; left:0; right:0; bottom:0; height:64px; background:var(--ink); display:flex; }
   nav button { flex:1; background:none; border:0; color:#9c978d; font:inherit; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
   nav button.on { color:var(--paper); box-shadow:inset 0 4px 0 var(--red); }
@@ -70,31 +70,31 @@
 </head>
 <body>
 
-<!-- ===== Aperçu ===== -->
+<!-- ===== Overview ===== -->
 <div class="page on" id="p-apercu">
   <div class="poster">
     <div class="c1"></div><div class="c2"></div><div class="c3"></div>
-    <div class="meta">Rapport · <span id="year"></span></div>
-    <h1>Stati-<br>stik</h1>
+    <div class="meta">Report · <span id="year"></span></div>
+    <h1>Stat-<br>istics</h1>
   </div>
   <div class="wrap">
     <div class="seg" id="seg">
-      <button data-p="semaine">Semaine</button>
-      <button data-p="mois" class="on">Mois</button>
-      <button data-p="annee">Année</button>
+      <button data-p="semaine">Week</button>
+      <button data-p="mois" class="on">Month</button>
+      <button data-p="annee">Year</button>
     </div>
     <div class="kpis">
-      <div class="kpi"><div class="l">Visites</div><div class="v num" id="k1"></div><div class="d num" id="k1d"></div></div>
+      <div class="kpi"><div class="l">Visits</div><div class="v num" id="k1"></div><div class="d num" id="k1d"></div></div>
       <div class="kpi"><div class="l">Conversion</div><div class="v num" id="k2"></div><div class="d num" id="k2d"></div></div>
     </div>
     <section>
-      <h2>Visites <span id="barCap"></span></h2>
-      <svg id="bars" height="180" role="img" aria-label="Graphique en barres des visites"></svg>
-      <div class="tip num" id="tip">Touchez une barre</div>
+      <h2>Visits <span id="barCap"></span></h2>
+      <svg id="bars" height="180" role="img" aria-label="Bar chart of visits"></svg>
+      <div class="tip num" id="tip">Tap a bar</div>
     </section>
     <section>
-      <h2>Tendance <span>moyenne glissante</span></h2>
-      <svg id="line" height="120" role="img" aria-label="Courbe de tendance"></svg>
+      <h2>Trend <span>rolling average</span></h2>
+      <svg id="line" height="120" role="img" aria-label="Trend line"></svg>
     </section>
   </div>
 </div>
@@ -108,33 +108,33 @@
       <div class="legend" id="legend"></div>
     </section>
     <section>
-      <h2>Par appareil <span>en %</span></h2>
-      <svg id="hbars" height="130" role="img" aria-label="Barres horizontales par appareil"></svg>
+      <h2>By device <span>in %</span></h2>
+      <svg id="hbars" height="130" role="img" aria-label="Horizontal bars by device"></svg>
     </section>
   </div>
 </div>
 
-<!-- ===== Réglages ===== -->
+<!-- ===== Settings ===== -->
 <div class="page" id="p-reglages">
   <div class="wrap">
     <section style="padding-top:8px">
-      <h2 style="font-size:28px;letter-spacing:-.02em;text-transform:none">Réglages</h2>
+      <h2 style="font-size:28px;letter-spacing:-.02em;text-transform:none">Settings</h2>
       <div class="list">
-        <div class="r"><span>Afficher les valeurs sur les barres</span><button class="toggle" id="tValues" aria-label="Afficher les valeurs"></button></div>
-        <div class="r"><span>Afficher la moyenne</span><button class="toggle on" id="tAvg" aria-label="Afficher la moyenne"></button></div>
+        <div class="r"><span>Show values on bars</span><button class="toggle" id="tValues" aria-label="Show values"></button></div>
+        <div class="r"><span>Show average</span><button class="toggle on" id="tAvg" aria-label="Show average"></button></div>
       </div>
     </section>
   </div>
 </div>
 
 <nav>
-  <button data-t="apercu" class="on">Aperçu</button>
+  <button data-t="apercu" class="on">Overview</button>
   <button data-t="sources">Sources</button>
-  <button data-t="reglages">Réglages</button>
+  <button data-t="reglages">Settings</button>
 </nav>
 
 <script>
-// Appli de démo — données fictives générées de façon reproductible.
+// Demo app: fictional data, generated reproducibly.
 const C = { red:"#e2725b", sage:"#9bb59a", sky:"#8fb2c9", sand:"#e8c98f", rose:"#d9a5a0", ink:"#1f1f1f", rule:"#d9d3c7" };
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
@@ -142,16 +142,16 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 const DATA = {
-  semaine: { labels:["L","M","M","J","V","S","D"], cap:"7 derniers jours", seed:3, base:420 },
-  mois:    { labels:["S1","S2","S3","S4","S5"], cap:"5 dernières semaines", seed:7, base:2900 },
-  annee:   { labels:["J","F","M","A","M","J","J","A","S","O","N","D"], cap:"12 derniers mois", seed:11, base:12500 }
+  semaine: { labels:["M","T","W","T","F","S","S"], cap:"last 7 days", seed:3, base:420 },
+  mois:    { labels:["W1","W2","W3","W4","W5"], cap:"last 5 weeks", seed:7, base:2900 },
+  annee:   { labels:["J","F","M","A","M","J","J","A","S","O","N","D"], cap:"last 12 months", seed:11, base:12500 }
 };
 for (const k in DATA) { const r = rng(DATA[k].seed * 999); DATA[k].values = DATA[k].labels.map((_, i) => Math.round(DATA[k].base * (0.6 + r() * 0.7 + i * 0.02))); }
 
 let period = "mois", showValues = false, showAvg = true, selected = -1;
 
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); parent && parent.appendChild(e); return e; }
-const fmt = n => n.toLocaleString("fr-CH");
+const fmt = n => n.toLocaleString("en-US");
 
 function drawBars() {
   const svg = $("bars"); svg.innerHTML = "";
@@ -172,10 +172,10 @@ function drawBars() {
   if (showAvg) {
     const y = H - pb - (H - pb) * avg / max;
     el("line", { x1:0, x2:W, y1:y, y2:y, stroke:C.ink, "stroke-dasharray":"3 4", "stroke-width":1 }, svg);
-    el("text", { x:W, y:-6, "text-anchor":"end", style:"fill:#1f1f1f" }, svg).textContent = "moy. " + fmt(Math.round(avg));
+    el("text", { x:W, y:-6, "text-anchor":"end", style:"fill:#1f1f1f" }, svg).textContent = "avg. " + fmt(Math.round(avg));
   }
   $("barCap").textContent = d.cap;
-  $("tip").textContent = selected >= 0 ? `${d.labels[selected]} — ${fmt(d.values[selected])} visites` : "Touchez une barre";
+  $("tip").textContent = selected >= 0 ? `${d.labels[selected]} — ${fmt(d.values[selected])} visits` : "Tap a bar";
 }
 
 function drawLine() {
@@ -194,26 +194,26 @@ function drawKpis() {
   const v = DATA[period].values, tot = v.reduce((a, b) => a + b), half = Math.floor(v.length / 2);
   const delta = (v.slice(half).reduce((a, b) => a + b) / (v.length - half)) / (v.slice(0, half).reduce((a, b) => a + b) / half) - 1;
   $("k1").textContent = tot >= 100000 ? Math.round(tot / 1000) + "k" : fmt(tot);
-  $("k1d").textContent = (delta >= 0 ? "↑ " : "↓ ") + Math.abs(delta * 100).toFixed(1).replace(".", ",") + " %";
+  $("k1d").textContent = (delta >= 0 ? "↑ " : "↓ ") + Math.abs(delta * 100).toFixed(1) + "%";
   $("k1d").className = "d num " + (delta >= 0 ? "up" : "down");
   const conv = { semaine:3.8, mois:4.2, annee:3.9 }[period], cd = { semaine:-0.3, mois:0.6, annee:0.2 }[period];
-  $("k2").textContent = conv.toFixed(1).replace(".", ",") + "%";
-  $("k2d").textContent = (cd >= 0 ? "↑ " : "↓ ") + Math.abs(cd).toFixed(1).replace(".", ",") + " pt";
+  $("k2").textContent = conv.toFixed(1) + "%";
+  $("k2d").textContent = (cd >= 0 ? "↑ " : "↓ ") + Math.abs(cd).toFixed(1) + " pt";
   $("k2d").className = "d num " + (cd >= 0 ? "up" : "down");
 }
 
 function drawSources() {
-  const S = [["Recherche", 42, C.red], ["Direct", 24, C.sky], ["Réseaux sociaux", 18, C.sage], ["Newsletter", 10, C.sand], ["Autres", 6, C.rose]];
+  const S = [["Search", 42, C.red], ["Direct", 24, C.sky], ["Social media", 18, C.sage], ["Newsletter", 10, C.sand], ["Other", 6, C.rose]];
   $("stack").innerHTML = S.map(s => `<div style="width:${s[1]}%;background:${s[2]}"></div>`).join("");
-  $("legend").innerHTML = S.map(s => `<div class="r"><div class="sw" style="background:${s[2]}"></div><span>${s[0]}</span><b class="num">${s[1]} %</b></div>`).join("");
+  $("legend").innerHTML = S.map(s => `<div class="r"><div class="sw" style="background:${s[2]}"></div><span>${s[0]}</span><b class="num">${s[1]}%</b></div>`).join("");
   const svg = $("hbars"); svg.innerHTML = "";
-  const D = [["Mobile", 64], ["Ordinateur", 29], ["Tablette", 7]], W = svg.clientWidth || 320;
+  const D = [["Mobile", 64], ["Desktop", 29], ["Tablet", 7]], W = svg.clientWidth || 320;
   D.forEach((d, i) => {
     const y = i * 42;
     el("text", { x:0, y:y + 12, style:"fill:#1f1f1f;font-size:13px;font-weight:700" }, svg).textContent = d[0];
     el("rect", { x:0, y:y + 18, width:W, height:12, fill:C.rule }, svg);
     el("rect", { x:0, y:y + 18, width:W * d[1] / 100, height:12, fill:i === 0 ? C.red : C.ink }, svg);
-    el("text", { x:W, y:y + 12, "text-anchor":"end", style:"fill:#1f1f1f;font-size:13px" }, svg).textContent = d[1] + " %";
+    el("text", { x:W, y:y + 12, "text-anchor":"end", style:"fill:#1f1f1f;font-size:13px" }, svg).textContent = d[1] + "%";
   });
 }
 
